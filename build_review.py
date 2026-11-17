@@ -97,11 +97,66 @@ def paragraphs_markdown(src):
         res.append(squash(p))
     return res
 
-def paragraphs_latex(src, refs, unwrap):
+def runin_macros(preamble, extra=()):
+    """Run-in heading macros and how LaTeX draws them: {name: {bold, italic, punct}}.
+    \\paragraph always; plus one-argument macros in the preamble that style #1 and follow it
+    with a space command (e.g. \\newcommand{\\inlineheading}[1]{\\textit{\\textbf{#1}}.\\ }); plus --runin names."""
+    out = {"paragraph": {"bold": True, "italic": False, "punct": ""}}
+    for m in re.finditer(r"\\(?:re)?newcommand\*?\s*\{?\\([A-Za-z]+)\}?\s*\[1\]\s*\{", preamble or ""):
+        try:
+            body = preamble[m.end():latex_figs.match_brace(preamble, m.end() - 1) - 1]
+        except latex_figs.FigureError:
+            continue
+        tail = re.search(r"#1\}*\s*([.:]?)\s*(\\ |\\quad|\\qquad|\\hspace|~|\\enspace)", body)
+        styled = re.search(r"\\(textbf|bfseries|textit|itshape|emph|textsc)", body)
+        if (tail and styled) or "\\paragraph" in body:
+            out[m.group(1)] = {"bold": bool(re.search(r"\\(textbf|bfseries)", body)) or "\\paragraph" in body,
+                               "italic": bool(re.search(r"\\(textit|itshape|emph)", body)), "punct": tail.group(1) if tail else ""}
+    for name in extra:
+        out.setdefault(name, {"bold": True, "italic": False, "punct": "."})
+    return out
+
+def section_counters(main, path, line_range):
+    """[section, subsection, subsubsection] counts and appendix flag just before the reviewed text, by
+    walking main's \\input/\\include tree in order (no build needed)."""
+    if not main:
+        return [0, 0, 0], False
+    target = os.path.abspath(path)
+    root = os.path.dirname(main)
+    cnt, app = [0, 0, 0], [False]
+    tok = re.compile(r"\\(input|include)\{([^}]*)\}|\\((?:sub)*)section(\*?)\s*(?:\[[^\]]*\])?\s*\{|\\appendix\b")
+    def bump(level, star):
+        if star: return
+        cnt[level] += 1
+        for k in range(level + 1, 3): cnt[k] = 0
+    def walk(text, depth):
+        for m in tok.finditer(text):
+            if m.group(1):
+                f = latex_figs.resolve_tex(m.group(2), root)
+                if not f or depth > 5: continue
+                if os.path.abspath(f) == target:
+                    pre = read_source(f, (":" + str(int(line_range.partition(":")[0]) - 1)) if line_range and line_range.partition(":")[0] else ":0")
+                    walk(latex_figs.strip_comment_lines(pre), 99)
+                    return True
+                if walk(latex_figs.strip_comment_lines(open(f, encoding="utf-8", errors="replace").read()), depth + 1):
+                    return True
+            elif m.group(0).startswith("\\appendix"):
+                app[0] = True; cnt[0] = 0; cnt[1] = cnt[2] = 0
+            else:
+                bump(len(m.group(3)) // 3, m.group(4))
+        return False
+    body = latex_figs.strip_comment_lines(open(main, encoding="utf-8", errors="replace").read())
+    walk(body[body.find("\\begin{document}"):], 0)
+    return cnt, app[0]
+
+def paragraphs_latex(src, refs, unwrap, runin=None):
+    runin = runin or {"paragraph": {"bold": True, "italic": False, "punct": ""}}
     src = re.sub(r"\\if\b.*?\\fi\b", "", src, flags=re.S)
     src = "\n".join(l for l in src.split("\n") if not l.lstrip().startswith("%"))
-    src = re.sub(r"\\(sub)*section\*?\{[^}]*\}\s*(\\label\{[^}]*\}\s*)?", "\n\n", src)
-    src = re.sub(r"\\paragraph\{([^}]*)\}", lambda m: "\n\n" + m.group(1) + ("" if m.group(1).rstrip()[-1:] in ".:?!" else ".") + " ", src)
+    src = re.sub(r"\\((?:sub)*)section(\*?)\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}\s*(\\label\{[^}]*\}\s*)?",
+                 lambda m: f"\n\n@@UBEH{len(m.group(1)) // 3}{m.group(2)}@@{m.group(3)}\n\n", src)
+    src = re.sub(r"\\(%s)\{([^}]*)\}\s*" % "|".join(re.escape(k) for k in runin),
+                 lambda m: f"\n\n@@UBERUN:{m.group(1)}@@{m.group(2)}@@ ", src)
     src = re.sub(r"\\begin\{(itemize|enumerate|description)\}|\\end\{(itemize|enumerate|description)\}", "\n\n", src)
     src = re.sub(r"\\item\s*", "\n\n• ", src)
     macros = "|".join(["emph", "textbf", "textit", "texttt", "underline"] + [re.escape(m) for m in unwrap])
@@ -134,10 +189,12 @@ def paragraphs_latex(src, refs, unwrap):
 
     return [plain(p) for p in re.split(r"\n\s*\n", src)]
 
-def plain_paragraphs(path, fmt, line_range, refs, unwrap, main=None):
-    """Return ({pid: plain text}, {pid: float dict}); in LaTeX a float's paragraph text is its caption."""
+def plain_paragraphs(path, fmt, line_range, refs, unwrap, main=None, runin_extra=()):
+    """Return ({pid: plain text}, {pid: float dict}, layout). In LaTeX a float's paragraph text is its caption.
+    layout lists the page in order: {"para": pid, "runin": {...}?} or {"heading": level, "number", "text", "style"};
+    headings and run-in headings are shown as LaTeX draws them but are not part of any paragraph's text."""
     src = read_source(path, line_range)
-    floats = []
+    floats, runin, counters, appendix, style = [], {}, [0, 0, 0], False, "article"
     if fmt == "latex":
         main = latex_figs.find_main(path, main)
         root = os.path.dirname(main) if main else os.path.dirname(os.path.abspath(path))
@@ -152,22 +209,43 @@ def plain_paragraphs(path, fmt, line_range, refs, unwrap, main=None):
             f["number"] = nums.get(lab.group(1)) if lab else None
         for k, f in enumerate(floats):   # caption source rides with the placeholder so plain() cleans it
             src = src.replace(latex_figs.PLACEHOLDER.format(k), latex_figs.PLACEHOLDER.format(k) + " " + " ".join(f["captions"]).replace("\n\n", " "))
-        paras = paragraphs_latex(src, refs, unwrap)
+        pre = latex_figs.preamble_of(main) if main else ""
+        runin = runin_macros(pre, runin_extra)
+        paras = paragraphs_latex(src, refs, unwrap, runin)
+        counters, appendix = section_counters(main, path, line_range)
+        style = "acm" if re.search(r"\\documentclass(\[[^\]]*\])?\{acmart\}", pre) else "article"
     elif fmt == "markdown":
         paras = paragraphs_markdown(src)
     else:
         paras = paragraphs_text(src)
-    P, F = {}, {}
+    P, F, layout = {}, {}, []
     for q in paras:
+        hm = re.match(r"@@UBEH(\d)(\*?)@@(.*)$", q or "", flags=re.S)
+        if hm:
+            level, star = int(hm.group(1)), hm.group(2)
+            num = ""
+            if not star and level < 3:
+                counters[level] += 1
+                for k in range(level + 1, 3): counters[k] = 0
+                first = chr(64 + counters[0]) if appendix else str(counters[0])
+                num = ".".join([first] + [str(c) for c in counters[1:level + 1]])
+            layout.append({"heading": level, "number": num, "text": hm.group(3).strip(), "style": style})
+            continue
+        rin = None
+        rm = re.match(r"@@UBERUN:([A-Za-z]+)@@(.*?)@@ ?(.*)$", q or "", flags=re.S)
+        if rm:
+            rin = dict(runin.get(rm.group(1), {"bold": True, "italic": False, "punct": ""}), text=rm.group(2).strip())
+            q = rm.group(3)
         m = re.match(r"@@UBEFIG(\d+)@@ ?(.*)$", q or "", flags=re.S)
-        if not m and (not q or q == "•"):
+        if not m and (not q or q == "•") and not rin:
             continue
         pid = f"p{len(P) + 1}"
         if m:
             F[pid] = floats[int(m.group(1))]
             q = m.group(2).strip()
         P[pid] = q
-    return P, F
+        layout.append(dict({"para": pid}, **({"runin": rin} if rin else {})))
+    return P, F, layout
 
 def file_at(body, pos, default):
     """The source file holding body[pos]: floats may span \\input files, marked %UBE-SOURCE <file> ... %UBE-SOURCE-END."""
@@ -196,6 +274,7 @@ def main():
                     help="show the word-level before/after view for a hunk when its word_diff ratio is at least this (0-1); above 1 turns it off")
     ap.add_argument("--main", default=None, help="latex only: the main .tex whose preamble renders figures (default: found by searching up from FILE)")
     ap.add_argument("--engine", default="pdflatex", help="latex only: engine for rendering figures and tables (pdflatex or lualatex)")
+    ap.add_argument("--runin", default="", help="latex only: comma-separated extra run-in heading macros (\\paragraph and preamble macros that style their argument are found automatically)")
     ap.add_argument("--float-source", action="store_true", help="latex, paras mode: also print each float's LaTeX body, which figure hunks are written against")
     ap.add_argument("-o", "--out", default="review.html")
     a = ap.parse_args()
@@ -204,11 +283,18 @@ def main():
     fmt = a.format or {".tex": "latex", ".md": "markdown", ".markdown": "markdown", ".mdx": "markdown"}.get(ext, "text")
     refs = json.loads(a.refs) if a.refs else {}
     unwrap = [m for m in a.unwrap.split(",") if m]
-    P, F = plain_paragraphs(a.file, fmt, a.range, refs, unwrap, a.main)
+    P, F, layout = plain_paragraphs(a.file, fmt, a.range, refs, unwrap, a.main, [m for m in a.runin.split(",") if m])
 
     if a.mode == "paras":
         print(f"# {a.file} as {fmt}: {len(P)} paragraphs, {sum(len(v.split()) for v in P.values())} words\n")
-        for k, v in P.items():
+        runins = {e["para"]: e["runin"] for e in layout if "runin" in e}
+        for e in layout:
+            if "heading" in e:
+                print(f"{'#' * (e['heading'] + 1)} {(e['number'] + ' ') if e['number'] else ''}{e['text']}   [heading, shown as in LaTeX; not editable]\n")
+                continue
+            k = e["para"]; v = P[k]
+            if k in runins:
+                print(f"[run-in heading before {k}: {runins[k]['text']}; shown as in LaTeX, not part of the text below]")
             if k in F:
                 f = F[k]
                 print(f"{k} [{f['kind']} from {f['source']}, shown as a rendered image; the text below is its caption] ({len(v.split())} words)\n{v}\n")
@@ -287,8 +373,14 @@ def main():
                 return 1
             h["fig"] = {"before": latex_figs.data_uri(before), "after": latex_figs.data_uri(after)}
     paragraphs = []
-    for k, v in P.items():
+    for e in layout:
+        if "heading" in e:
+            paragraphs.append({"id": "", "heading": e["heading"], "number": e["number"], "text": e["text"], "style": e["style"]})
+            continue
+        k = e["para"]; v = P[k]
         entry = {"id": k, "text": v}
+        if "runin" in e:
+            entry["runin"] = e["runin"]
         if k in F:
             f = F[k]
             entry.update(img=latex_figs.data_uri(f["png"]), kind=f["kind"] + (" " + f["number"] if f.get("number") else ""), figSource=f["source"])

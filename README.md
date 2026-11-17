@@ -1,6 +1,6 @@
 # Universal Batch Editor (UBE) 🍠
 
-A Claude Code skill for **suggested edits with accept/reject**. You give it a review focus, such as `concision`, `cut 15% for length`, or `claims that need evidence`. Claude proposes discrete, numbered changes with a one-line reason each and publishes them as a review page. You accept or reject each change, leave notes, and save. Claude then applies only what you accepted.
+A Claude Code skill for **suggested edits with accept/reject**. You give it a review focus, such as `concision`, `cut 15% for length`, or `claims that need evidence`. Claude proposes discrete, numbered changes with a one-line reason each and publishes them as a review page. You accept or reject each change and leave notes, and the page saves as you go. Claude then applies only what you accepted.
 
 It works on LaTeX, Markdown, and plain text. For LaTeX, figures and tables appear as rendered images, not source. A proposed change to a figure's source (a TikZ label, a color, a table cell) shows up as a **Before / After / Swipe / Diff** comparison.
 
@@ -38,7 +38,7 @@ In Claude Code:
 /universal-batch-editor terminology consistency
 ```
 
-Or just ask: "give me suggested edits on the intro for clarity". Open the link Claude gives you, decide each change, click **Save decisions**, and tell Claude you're done.
+Or just ask: "give me suggested edits on the intro for clarity". Open the link Claude gives you, decide each change (decisions save as you go), and tell Claude you're done.
 
 ## Files
 
