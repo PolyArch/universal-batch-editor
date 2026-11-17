@@ -12,6 +12,12 @@ git clone https://github.com/PolyArch/universal-batch-editor.git ~/.claude/skill
 
 Restart Claude Code. The skill is listed as `universal-batch-editor`, and Claude also uses it on its own when you ask for an edit pass or suggested edits.
 
+For the short `/ube` alias, also install the command file:
+
+```sh
+mkdir -p ~/.claude/commands && cp ~/.claude/skills/universal-batch-editor/ube-command.md ~/.claude/commands/ube.md
+```
+
 To use it in one project only, clone it into `<project>/.claude/skills/universal-batch-editor` instead.
 
 Update with `git -C ~/.claude/skills/universal-batch-editor pull`.
@@ -27,7 +33,7 @@ Update with `git -C ~/.claude/skills/universal-batch-editor pull`.
 In Claude Code:
 
 ```
-/universal-batch-editor concision on 2_background.tex
+/ube concision on 2_background.tex
 /universal-batch-editor cut about 200 words from Section 4
 /universal-batch-editor terminology consistency
 ```
@@ -41,6 +47,7 @@ Or just ask: "give me suggested edits on the intro for clarity". Open the link C
 - `latex_figs.py`: renders LaTeX floats with the paper's own preamble and aligns before/after renders
 - `word_diff.py`: computes the word-level diff shown for similar wording
 - `review-template.html`: the review page
+- `ube-command.md`: the `/ube` alias; copy it to `~/.claude/commands/ube.md`
 
 ## Contributing
 
