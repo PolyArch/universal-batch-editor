@@ -1,0 +1,621 @@
+<title>/*__TITLE__*/</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+  :root {
+    --paper: #FBFAF6;
+    --panel: #F2F0EA;
+    --ink: #1E2126;
+    --muted: #6A6E75;
+    --rule: #DAD7CF;
+    --accent: #6B3FA0;
+    --accent-ink: #FFFFFF;
+    --del-ink: #9E2F3E;
+    --del-bg: #F8E3E6;
+    --ins-ink: #1C6B45;
+    --ins-bg: #DDF1E4;
+    --undecided-bg: #FFF3C4;
+    --undecided-ink: #7A5A00;
+    --focus: #6B3FA0;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #17191D;
+      --panel: #1F2228;
+      --ink: #E8E6E0;
+      --muted: #9A9EA6;
+      --rule: #33373E;
+      --accent: #C3A6F0;
+      --accent-ink: #1E1230;
+      --del-ink: #F0A0AB;
+      --del-bg: #3A2226;
+      --ins-ink: #9FDDB9;
+      --ins-bg: #1E3A2B;
+      --undecided-bg: #3B3419;
+      --undecided-ink: #F0D68A;
+      --focus: #C3A6F0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #17191D;
+    --panel: #1F2228;
+    --ink: #E8E6E0;
+    --muted: #9A9EA6;
+    --rule: #33373E;
+    --accent: #C3A6F0;
+    --accent-ink: #1E1230;
+    --del-ink: #F0A0AB;
+    --del-bg: #3A2226;
+    --ins-ink: #9FDDB9;
+    --ins-bg: #1E3A2B;
+    --undecided-bg: #3B3419;
+    --undecided-ink: #F0D68A;
+    --focus: #C3A6F0;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    padding-inline: 20px;
+    padding-block: 28px 64px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px;
+    border-bottom: 1px solid var(--rule); padding-bottom: 14px; margin-bottom: 24px;
+  }
+  header .ube { align-self: center; flex: none; }
+  header h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  header .section { font-family: "Source Serif 4", Georgia, serif; font-size: 20px; font-style: italic; color: var(--muted); }
+  header .spacer { flex: 1; }
+  .progress { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+  .progress b { color: var(--ink); font-weight: 600; }
+
+  p.focus { font-size: 14px; color: var(--muted); margin: -10px 0 18px; max-width: 80ch; }
+  p.focus b { color: var(--ink); font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 32px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .manuscript {
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-size: 17.5px; line-height: 1.62; max-width: 66ch;
+  }
+  .manuscript p { margin: 0 0 1.1em; text-wrap: pretty; }
+  .float { margin: 0 0 1.4em; }
+  .float .float-img { background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 8px; cursor: zoom-in; }
+  .float img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  .float figcaption { font-size: 15.5px; line-height: 1.5; margin-top: 8px; color: var(--ink); }
+  .float-kind { font-family: "IBM Plex Sans", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+  .zoom { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+  .zoom[hidden] { display: none; }
+  .zoom img { max-width: 100%; max-height: 100%; background: #fff; border-radius: 6px; padding: 10px; }
+  .manuscript .view-toggle { font-family: "IBM Plex Sans", sans-serif; font-size: 13px; margin-bottom: 14px; display: flex; gap: 6px; }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 5px 11px; font: inherit; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+  del, ins { text-decoration: none; border-radius: 3px; padding: 0 2px; }
+  del { color: var(--del-ink); background: var(--del-bg); }
+  ins { color: var(--ins-ink); background: var(--ins-bg); }
+  .hunk { cursor: pointer; border-bottom: 2px solid transparent; }
+  .hunk.undecided del, .hunk.undecided ins { outline: 1px dashed var(--undecided-ink); outline-offset: 0; }
+  .hunk.accepted del { display: none; }
+  .hunk.rejected ins { display: none; }
+  .hunk.accepted ins { background: transparent; color: inherit; border-bottom: 2px solid var(--ins-ink); }
+  .hunk.rejected del { background: transparent; color: inherit; border-bottom: 2px solid var(--del-ink); }
+  #paras:not(.clean) .hunk.undecided ins { display: none; }
+  .caret { display: none; color: var(--ins-ink); background: var(--ins-bg); border-radius: 3px; padding: 0 3px; font-family: "IBM Plex Sans", sans-serif; font-size: 0.8em; font-weight: 600; }
+  #paras:not(.clean) .hunk.undecided.pure-ins .caret, #paras:not(.clean) .hunk.rejected.pure-ins .caret { display: inline; }
+  .hunk.undecided .caret { outline: 1px dashed var(--undecided-ink); }
+  .clean .hunk.undecided del { display: none; }
+  .clean .hunk.undecided ins { background: var(--undecided-bg); color: var(--undecided-ink); }
+  .clean .hunk.accepted ins, .clean .hunk.rejected del { border-bottom: 0; }
+  .tag {
+    font-family: "IBM Plex Sans", sans-serif; font-size: 10.5px; font-weight: 600; vertical-align: super;
+    color: var(--accent); margin-left: 1px; letter-spacing: 0.02em;
+  }
+  .hunk.focus { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+  .changes { position: relative; }
+
+  .pop {
+    position: fixed; z-index: 10; max-width: min(460px, calc(100vw - 32px));
+    background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.5;
+  }
+  .pop[hidden] { display: none; }
+  .pop.pinned { border-color: var(--accent); }
+  .pop-head {
+    display: flex; align-items: center; gap: 8px; margin: -4px -6px 4px; padding: 2px 4px; border-radius: 5px;
+    font-family: "IBM Plex Sans", sans-serif; font-size: 12px; color: var(--muted);
+    cursor: grab; touch-action: none; user-select: none;
+  }
+  .pop-head:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .pop.dragging .pop-head { cursor: grabbing; }
+  .pop-head .grip { font-size: 14px; letter-spacing: -1px; }
+  .pop-head .pop-title { font-weight: 600; color: var(--accent); flex: 1; }
+  .pop-head button { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; border-radius: 4px; padding: 1px 6px; cursor: pointer; }
+  .pop-head button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .pop-head button:focus-visible { outline: 2px solid var(--focus); }
+  .pop-head button.x { font-size: 16px; line-height: 1; }
+  .pop .lbl { display: block; font-family: "IBM Plex Sans", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .pop .new { color: var(--ins-ink); }
+  .pop .old { color: var(--del-ink); }
+  .pop em { color: var(--muted); }
+  .pop.wide { max-width: min(620px, calc(100vw - 32px)); }
+  .wd { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; align-items: baseline; }
+  .wd .lbl { display: block; margin: 0; font-family: "IBM Plex Sans", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .w-d { color: var(--del-ink); background: var(--del-bg); border-radius: 3px; padding: 0 2px; }
+  .w-i { color: var(--ins-ink); background: var(--ins-bg); border-radius: 3px; padding: 0 2px; }
+  .w-m { background: color-mix(in srgb, var(--accent) 16%, transparent); border-bottom: 1.5px dashed var(--accent); border-radius: 3px 3px 0 0; padding: 0 2px; }
+  .w-m sub { font-family: "IBM Plex Sans", sans-serif; font-size: 10px; font-weight: 600; color: var(--accent); margin-left: 1px; }
+  .wd-key { display: flex; gap: 10px; margin-top: 6px; font-family: "IBM Plex Sans", sans-serif; font-size: 11.5px; color: var(--muted); }
+  .wd-key i { font-style: normal; border-radius: 3px; padding: 0 4px; }
+  .changes.floating .card { position: absolute; left: 0; right: 0; margin: 0; }
+  .changes.floating .card .diff { display: none; }
+  .card.collapsed { padding: 7px 12px; cursor: pointer; }
+  .card.collapsed .diff, .card.collapsed .why, .card.collapsed .row { display: none; }
+  .card.collapsed .head { margin-bottom: 0; }
+  .card .summary { display: none; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+  .card.collapsed .summary { display: block; }
+  .pill { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; }
+  .pill.acc { background: var(--ins-bg); color: var(--ins-ink); }
+  .pill.rej { background: var(--del-bg); color: var(--del-ink); }
+  .card .expand { margin-left: auto; font-size: 12px; color: var(--muted); background: none; border: 0; cursor: pointer; font: inherit; }
+  .changes h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+  .card {
+    border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; background: var(--panel);
+    scroll-margin-top: 16px;
+  }
+  .card.focus { border-color: var(--accent); }
+  .card .head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .card .num { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .card .where { color: var(--muted); font-size: 12.5px; }
+  .card .diff { font-family: "Source Serif 4", Georgia, serif; font-size: 15px; line-height: 1.5; margin-bottom: 8px; }
+  .card .why { font-size: 13.5px; color: var(--muted); margin-bottom: 10px; }
+  .card .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .card .seg button { padding: 5px 12px; font-weight: 500; }
+  .card .seg button.acc[aria-pressed="true"] { background: var(--ins-ink); color: #fff; }
+  .card .seg button.rej[aria-pressed="true"] { background: var(--del-ink); color: #fff; }
+  .card input[type="text"] {
+    flex: 1; min-width: 160px; font: inherit; font-size: 13.5px; padding: 6px 9px; border: 1px solid var(--rule); border-radius: 6px;
+    background: var(--paper); color: var(--ink);
+  }
+  .card input[type="text"]:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
+
+  .savebar {
+    position: sticky; bottom: 0; margin-top: 28px; background: var(--paper); border-top: 1px solid var(--rule);
+    padding-block: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  }
+  .savebar button.primary {
+    font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px;
+    padding: 9px 16px; cursor: pointer;
+  }
+  .savebar button.primary:disabled { opacity: 0.55; cursor: default; }
+  .savebar button.primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .savebar .status { color: var(--muted); font-size: 13.5px; }
+  .savebar .status.err { color: var(--del-ink); }
+  .bulk { display: inline-flex; gap: 6px; }
+  .bulk button { font: inherit; font-size: 13px; background: transparent; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 10px; color: var(--ink); cursor: pointer; }
+  .bulk button:focus-visible { outline: 2px solid var(--focus); }
+
+  /* figure changes: one compare block per figure hunk, in place of the static image */
+  .fig-hunk { display: block; border: 1px solid var(--rule); border-radius: 6px; margin-bottom: 8px; background: var(--panel); border-bottom-width: 1px; }
+  .fig-hunk.undecided { border: 1px dashed var(--undecided-ink); }
+  .fig-hunk.accepted { border-color: var(--ins-ink); }
+  .fig-hunk.rejected { border-color: var(--del-ink); }
+  .fig-hunk.focus { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--panel); }
+  .fig-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 8px; font-family: "IBM Plex Sans", sans-serif; font-size: 13px; color: var(--muted); }
+  .fig-bar .tag { vertical-align: baseline; font-size: 12px; }
+  .fig-bar .seg button { padding: 3px 9px; }
+  .fig-bar .state { margin-left: auto; font-size: 12px; }
+  .fig-view { background: #fff; border-top: 1px solid var(--rule); border-radius: 0 0 6px 6px; padding: 8px; cursor: zoom-in; position: relative; }
+  .fig-view.swipe { cursor: default; }
+  .fig-view img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  .swipe-box { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
+  .swipe-box img.top { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(0 0 0 var(--x, 50%)); }
+  .swipe-box .divider { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+  .swipe-ctl { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-family: "IBM Plex Sans", sans-serif; font-size: 12px; color: #6A6E75; }
+  .swipe-ctl input { flex: 1; accent-color: #6B3FA0; }
+  .fig-key { display: flex; gap: 12px; justify-content: center; margin-top: 6px; font-family: "IBM Plex Sans", sans-serif; font-size: 12px; color: #6A6E75; }
+  .fig-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .src-rows { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; align-items: baseline; }
+  .src-rows .lbl { font-family: "IBM Plex Sans", sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .src-rows code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; border-radius: 3px; padding: 1px 4px; }
+  .src-rows code.o { color: var(--del-ink); background: var(--del-bg); }
+  .src-rows code.n { color: var(--ins-ink); background: var(--ins-bg); }
+  .view-toggle .count { align-self: center; margin-left: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) { .hunk, .card { transition: background-color 120ms, border-color 120ms; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <svg class="ube" viewBox="0 0 64 40" width="38" height="24" role="img" aria-label="A purple ube yam">
+      <path d="M6 24c-3-8 5-17 18-18 9-1 15 3 23 3 7 0 12 3 12 9 0 9-10 15-25 16C19 35 9 32 6 24z" fill="#5B2E8C"/>
+      <path d="M9 23c-2-6 5-13 16-14 8-1 14 3 21 3" fill="none" stroke="#7E4DB8" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="53" cy="20" rx="6.5" ry="9" fill="#A66BE0" transform="rotate(-12 53 20)"/>
+      <ellipse cx="53" cy="20" rx="3.6" ry="5.4" fill="#C79BF2" transform="rotate(-12 53 20)"/>
+      <circle cx="20" cy="24" r="1.2" fill="#3F1D66"/><circle cx="30" cy="28" r="1.1" fill="#3F1D66"/><circle cx="36" cy="18" r="1" fill="#3F1D66"/><circle cx="14" cy="18" r="0.9" fill="#3F1D66"/>
+      <path d="M6.5 22c-2.2-.6-3.8-.2-5 1M6 25.5c-2 .4-3.2 1.4-3.8 3" fill="none" stroke="#5B2E8C" stroke-width="1" stroke-linecap="round"/>
+    </svg>
+    <h1>/*__TITLE__*/</h1>
+    <span class="section" id="secname"></span>
+    <span class="spacer"></span>
+    <span class="progress" id="progress"></span>
+  </header>
+
+  <p class="focus" id="focus" hidden></p>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--del-bg);border:1px solid var(--del-ink)"></i> text with a proposed change; hover to see the new version</span>
+    <span><i class="sw" style="background:var(--ins-bg);border:1px solid var(--ins-ink)"></i> new text, or + where text would be added</span>
+    <span><i class="sw" style="border:1px dashed var(--undecided-ink)"></i> not yet decided</span>
+    <span>Click any change in the text to jump to its card.</span>
+  </div>
+
+  <div class="grid">
+    <div class="manuscript" id="manuscript">
+      <div class="view-toggle">
+        <div class="seg" role="group" aria-label="View">
+          <button id="v-redline" aria-pressed="true">Redline</button>
+          <button id="v-clean" aria-pressed="false">As decided</button>
+        </div>
+        <span class="count" id="wc"></span>
+      </div>
+      <div id="paras"></div>
+    </div>
+    <aside class="changes">
+      <h2>Proposed changes</h2>
+      <div id="cards"></div>
+    </aside>
+  </div>
+  <div class="pop" id="pop" role="region" aria-label="Change details" hidden></div>
+  <div class="zoom" id="zoom" hidden><img alt=""></div>
+
+  <div class="savebar">
+    <button class="primary" id="save">Save decisions</button>
+    <span class="bulk">
+      <button id="acc-all">Accept all undecided</button>
+      <button id="rej-all">Reject all undecided</button>
+    </span>
+    <span class="status" id="status">Not saved yet.</span>
+  </div>
+</div>
+
+<script>
+const REVIEW = /*__REVIEW_JSON__*/ null;
+
+const state = { decisions: {}, view: "redline", focus: null, expanded: {}, figMode: {}, swipe: {} };
+for (const h of REVIEW.hunks) state.decisions[h.id] = { accept: null, note: "" };
+try {
+  const cached = JSON.parse(localStorage.getItem("prose-review-" + REVIEW.docId) || "null");
+  if (cached && cached.decisions) for (const k in cached.decisions) if (state.decisions[k]) state.decisions[k] = cached.decisions[k];
+} catch (e) {}
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const cls = (id) => { const d = state.decisions[id]; return d.accept === true ? "accepted" : d.accept === false ? "rejected" : "undecided"; };
+
+function segments(p) {
+  const hs = REVIEW.hunks.filter(h => h.para === p.id && !h.fig);
+  const out = []; let pos = 0;
+  for (const h of hs) {
+    const i = p.text.indexOf(h.old, pos);
+    if (i < 0) { console.warn("hunk not found", h.id); continue; }
+    if (i > pos) out.push({ t: p.text.slice(pos, i) });
+    out.push({ h }); pos = i + h.old.length;
+  }
+  if (pos < p.text.length) out.push({ t: p.text.slice(pos) });
+  return out;
+}
+
+// Which version of a changed figure to show: the reviewer's pick, else the one matching the
+// decision and view, the same way changed text is shown.
+function figMode(h) {
+  if (state.figMode[h.id]) return state.figMode[h.id];
+  const d = state.decisions[h.id].accept;
+  return d === true || (d === null && state.view === "clean") ? "after" : "before";
+}
+const diffCache = {};
+// Pixel diff of two aligned renders: unchanged ink faded to grey, ink only in Before red, ink only in After green.
+function diffURL(h) {
+  if (diffCache[h.id]) return diffCache[h.id];
+  const load = (src) => new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = src; });
+  diffCache[h.id] = Promise.all([load(h.fig.before), load(h.fig.after)]).then(([a, b]) => {
+    const w = Math.max(a.naturalWidth, b.naturalWidth), ht = Math.max(a.naturalHeight, b.naturalHeight);
+    const px = (im) => { const c = document.createElement("canvas"); c.width = w; c.height = ht; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, ht); x.drawImage(im, 0, 0); return x.getImageData(0, 0, w, ht); };
+    const A = px(a), B = px(b), out = new ImageData(w, ht);
+    for (let i = 0; i < A.data.length; i += 4) {
+      const la = 0.3 * A.data[i] + 0.59 * A.data[i + 1] + 0.11 * A.data[i + 2], lb = 0.3 * B.data[i] + 0.59 * B.data[i + 1] + 0.11 * B.data[i + 2];
+      const dd = Math.max(Math.abs(A.data[i] - B.data[i]), Math.abs(A.data[i + 1] - B.data[i + 1]), Math.abs(A.data[i + 2] - B.data[i + 2]));
+      let r, g, bl;
+      if (dd < 40) { const v = 255 - (255 - Math.min(la, lb)) * 0.28; r = g = bl = v; }
+      else if (lb > la) { r = 214; g = 40; bl = 57; }      // ink removed
+      else { r = 28; g = 150; bl = 80; }                    // ink added
+      out.data[i] = r; out.data[i + 1] = g; out.data[i + 2] = bl; out.data[i + 3] = 255;
+    }
+    const c = document.createElement("canvas"); c.width = w; c.height = ht; c.getContext("2d").putImageData(out, 0, 0);
+    return c.toDataURL("image/png");
+  });
+  return diffCache[h.id];
+}
+function figView(h, alt) {
+  const m = figMode(h);
+  if (m === "swipe") {
+    const x = state.swipe[h.id] ?? 50;
+    return `<div class="fig-view swipe"><div class="swipe-box" style="--x:${x}%"><img src="${h.fig.before}" alt="${alt}, before"><img class="top" src="${h.fig.after}" alt="${alt}, after"><span class="divider"></span></div>
+      <div class="swipe-ctl"><span>Before</span><input type="range" min="0" max="100" value="${x}" data-swipe="${h.id}" aria-label="Swipe between before and after"><span>After</span></div></div>`;
+  }
+  if (m === "diff") return `<div class="fig-view" data-zoomfig="${h.id}"><img data-diff="${h.id}" alt="${alt}, pixel difference"><div class="fig-key"><span><i style="background:#D62839"></i>only in before</span><span><i style="background:#1C9650"></i>only in after</span><span><i style="background:#C8C8C8"></i>unchanged</span></div></div>`;
+  return `<div class="fig-view" data-zoomfig="${h.id}"><img src="${h.fig[m]}" alt="${alt}, ${m}"></div>`;
+}
+function figBlock(h, n, p) {
+  const m = figMode(h), d = state.decisions[h.id].accept;
+  const btn = (k, label) => `<button data-fig="${h.id}" data-mode="${k}" aria-pressed="${m === k}">${label}</button>`;
+  return `<div class="hunk fig-hunk ${cls(h.id)}${state.focus === h.id ? " focus" : ""}" data-id="${h.id}" tabindex="0" aria-describedby="pop">
+    <div class="fig-bar"><span class="tag">${n}</span><span>Proposed change to this ${p.kind.split(" ")[0]}</span>
+      <span class="seg" role="group" aria-label="Compare versions">${btn("before", "Before")}${btn("after", "After")}${btn("swipe", "Swipe")}${btn("diff", "Diff")}</span>
+      <span class="state">${d === true ? "accepted" : d === false ? "rejected" : "undecided"}</span></div>
+    ${figView(h, p.kind)}</div>`;
+}
+function fillDiffs() {
+  document.querySelectorAll("img[data-diff]").forEach(im => diffURL(REVIEW.hunks.find(h => h.id === im.dataset.diff)).then(u => { im.src = u; layoutCards(); }));
+}
+
+function renderParas() {
+  const n = Object.fromEntries(REVIEW.hunks.map((h, i) => [h.id, i + 1]));
+  const figHunks = (p) => REVIEW.hunks.filter(h => h.para === p.id && h.fig);
+  $("#paras").innerHTML = REVIEW.paragraphs.map(p => (p.img
+      ? `<figure class="float">` + (figHunks(p).length ? figHunks(p).map(h => figBlock(h, n[h.id], p)).join("")
+          : `<div class="float-img" data-zoom="${p.id}" role="button" tabindex="0" aria-label="Enlarge ${p.kind}"><img src="${p.img}" alt="${p.kind} from ${esc(p.figSource || "")}, rendered from the LaTeX source"></div>`) + `<figcaption><span class="float-kind">${p.kind}</span>`
+      : "<p>") + segments(p).map(s => s.t !== undefined ? esc(s.t)
+    : `<span class="hunk ${cls(s.h.id)}${state.focus === s.h.id ? " focus" : ""}${s.h.old.trim() ? "" : " pure-ins"}" data-id="${s.h.id}" role="button" tabindex="0" aria-describedby="pop"><span class="caret" aria-hidden="true">+</span><del>${esc(s.h.old)}</del><ins>${esc(s.h.new)}</ins><span class="tag">${n[s.h.id]}</span></span>`).join("") + (p.img ? "</figcaption></figure>" : "</p>")).join("");
+  $("#paras").className = state.view === "clean" ? "clean" : "";
+  fillDiffs();
+}
+const srcRows = (h) => `<div class="src-rows"><span class="lbl">Before</span><code class="o">${esc(h.old.trim()) || "(nothing)"}</code><span class="lbl">After</span><code class="n">${esc(h.new.trim()) || "(removed)"}</code></div>`;
+
+function renderResult() {
+  const paras = REVIEW.paragraphs.map(p => segments(p).map(s => s.t !== undefined ? s.t : (state.decisions[s.h.id].accept === true ? s.h.new : s.h.old)).join(""));
+  const count = (s) => (s.trim().match(/\S+/g) || []).length;
+  const words = count(paras.join(" ")), before = count(REVIEW.paragraphs.map(p => p.text).join(" "));
+  const delta = words - before;
+  $("#wc").textContent = `${words} words as decided` + (delta ? ` (${delta > 0 ? "+" : "−"}${Math.abs(delta)} from ${before})` : "");
+}
+
+function renderCards() {
+  $("#cards").innerHTML = REVIEW.hunks.map((h, i) => {
+    const d = state.decisions[h.id];
+    const decided = d.accept !== null;
+    const collapsed = decided && !state.expanded[h.id];
+    const pill = d.accept === true ? '<span class="pill acc">Accepted</span>' : d.accept === false ? '<span class="pill rej">Rejected</span>' : '';
+    const summary = h.fig ? "Figure change: " + (d.accept === true ? h.new : h.old).trim() : (d.accept === true ? (h.new.trim() || "(deleted)") : h.old).trim();
+    return `<div class="card${state.focus === h.id ? " focus" : ""}${collapsed ? " collapsed" : ""}" id="card-${h.id}" data-id="${h.id}">
+      <div class="head"><span class="num">${i + 1}</span>${pill}<span class="summary">${esc(summary)}</span>${decided && !collapsed ? '<button class="expand" data-collapse="' + h.id + '">Collapse</button>' : '<span class="where">' + (h.fig ? "figure source, paragraph " : "paragraph ") + h.para.slice(1) + '</span>'}</div>
+      <div class="diff">${h.fig ? srcRows(h) : h.diff ? diffHTML(h) : `<del>${esc(h.old.trim())}</del> ${h.new.trim() ? "<ins>" + esc(h.new.trim()) + "</ins>" : "<em style=\"color:var(--muted)\">(delete)</em>"}`}</div>
+      <div class="why">${esc(h.why)}</div>
+      <div class="row">
+        <span class="seg" role="group" aria-label="Decision for change ${i + 1}">
+          <button class="acc" data-id="${h.id}" data-v="1" aria-pressed="${d.accept === true}">Accept</button>
+          <button class="rej" data-id="${h.id}" data-v="0" aria-pressed="${d.accept === false}">Reject</button>
+        </span>
+        <input type="text" id="note-${h.id}" data-id="${h.id}" placeholder="Note (optional): e.g. accept but keep ‘reveal’" value="${esc(d.note)}">
+      </div>
+    </div>`;
+  }).join("");
+  layoutCards();
+}
+
+// Anchor each card to the vertical position of its change in the manuscript,
+// pushing a card down only as far as needed to clear the one above it.
+function layoutCards() {
+  const aside = document.querySelector(".changes");
+  const wide = window.innerWidth > 860;
+  aside.classList.toggle("floating", wide);
+  if (!wide) { aside.style.height = ""; return; }
+  const asideTop = aside.getBoundingClientRect().top;
+  const headH = aside.querySelector("h2").offsetHeight + 10;
+  let prevBottom = headH;
+  for (const h of REVIEW.hunks) {
+    const span = document.querySelector(`.hunk[data-id="${h.id}"]`);
+    const card = document.getElementById("card-" + h.id);
+    if (!span || !card) continue;
+    const want = span.getBoundingClientRect().top - asideTop - 4;
+    const top = Math.max(want, prevBottom);
+    card.style.top = top + "px";
+    prevBottom = top + card.offsetHeight + 10;
+  }
+  aside.style.height = prevBottom + "px";
+}
+window.addEventListener("resize", layoutCards);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutCards);
+
+// Word-level before/after rows for a hunk that build_review.py gave a "diff" (similar wording).
+function diffHTML(h) {
+  const d = h.diff, nMoves = new Set([...d.old, ...d.new].map(r => r[1]).filter(k => k[0] === "m")).size;
+  const row = (runs) => runs.map(([txt, k]) => {
+    const body = esc(txt.replace(/\s+$/, "")), sp = txt.slice(txt.replace(/\s+$/, "").length);
+    if (!k) return esc(txt);
+    if (k === "d") return `<span class="w-d">${body}</span>${sp}`;
+    if (k === "i") return `<span class="w-i">${body}</span>${sp}`;
+    return `<span class="w-m">${body}${nMoves > 1 ? "<sub>" + k.slice(1) + "</sub>" : ""}</span>${sp}`;
+  }).join("");
+  const kinds = new Set([...d.old, ...d.new].map(r => r[1] ? r[1][0] : ""));
+  const key = [kinds.has("d") ? '<i class="w-d">removed</i>' : "", kinds.has("i") ? '<i class="w-i">added</i>' : "", kinds.has("m") ? '<i class="w-m">moved</i>' : ""].filter(Boolean).join("");
+  return `<div class="wd"><span class="lbl">Before</span><span>${row(d.old)}</span><span class="lbl">After</span><span>${row(d.new)}</span></div>` +
+    (key ? `<div class="wd-key">${key}</div>` : "");
+}
+
+// The change panel shows the word-level diff, or else whichever version is not on screen:
+// the proposed text where the original is shown, and the original where the new text is shown.
+// It stays open for the change you last clicked ("pinned"), sitting just above it in the text.
+// Hovering another change or card shows that one until the pointer leaves. Drag the panel's
+// header to park it anywhere; it then stays there for every change until "Snap back".
+let popId = null, pinnedId = null, closedId = null, dragPos = null;
+try { dragPos = JSON.parse(localStorage.getItem("ube-panel-pos") || "null"); } catch (e) {}
+function showPop(id) {
+  const h = REVIEW.hunks.find(x => x.id === id), pop = $("#pop");
+  if (!h || !document.querySelector(`.hunk[data-id="${id}"]`)) return hidePop();
+  const d = state.decisions[id].accept;
+  const showingNew = d === true || (state.view === "clean" && d === null);
+  const txt = (showingNew ? h.old : h.new).trim();
+  const body = h.fig ? '<span class="lbl">LaTeX source change</span>' + srcRows(h) : h.diff ? diffHTML(h) : showingNew
+    ? `<span class="lbl">Original</span>${txt ? '<span class="old">' + esc(txt) + "</span>" : "<em>(nothing; this text is added)</em>"}`
+    : `<span class="lbl">Proposed</span>${txt ? '<span class="new">' + esc(txt) + "</span>" : "<em>(delete this text)</em>"}`;
+  pop.classList.toggle("wide", !!(h.diff || h.fig));
+  pop.classList.toggle("pinned", id === pinnedId);
+  pop.innerHTML = `<div class="pop-head" title="Drag to move"><span class="grip" aria-hidden="true">⠿</span><span class="pop-title">Change ${REVIEW.hunks.indexOf(h) + 1}</span>` +
+    (dragPos ? '<button data-pop="reset" title="Put the panel back next to the text">Snap back</button>' : "") +
+    '<button class="x" data-pop="close" aria-label="Close panel" title="Close (Esc)">×</button></div>' + `<div class="pop-body">${body}</div>`;
+  pop.hidden = false; popId = id;
+  placePop();
+}
+function placePop() {
+  const pop = $("#pop"), span = popId && document.querySelector(`.hunk[data-id="${popId}"]`);
+  if (pop.hidden || !span) return;
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  const clampX = (x) => Math.min(Math.max(8, x), window.innerWidth - pw - 8);
+  const clampY = (y) => Math.min(Math.max(8, y), window.innerHeight - ph - 8);
+  if (dragPos) { pop.style.left = clampX(dragPos.x) + "px"; pop.style.top = clampY(dragPos.y) + "px"; return; }
+  const rects = span.getClientRects(), r = rects[rects.length - 1] || span.getBoundingClientRect(), first = rects[0] || r;
+  let top = first.top - ph - 6;
+  if (top < 8) top = r.bottom + 6;
+  pop.style.left = clampX(first.left) + "px"; pop.style.top = top + "px";
+}
+function hidePop() { $("#pop").hidden = true; popId = null; }
+function restorePop() { if (pinnedId && pinnedId !== closedId) showPop(pinnedId); else hidePop(); }
+function pinPop(id) { pinnedId = id; closedId = null; showPop(id); }
+document.addEventListener("mouseover", (e) => {
+  if (!e.target.closest || e.target.closest("#pop") || $("#pop").classList.contains("dragging")) return;
+  const el = e.target.closest(".hunk") || e.target.closest(".card");
+  if (el) { if (el.dataset.id !== popId) showPop(el.dataset.id); } else if (popId !== pinnedId || !popId) restorePop();
+});
+document.addEventListener("focusin", (e) => { const hk = e.target.closest && e.target.closest(".hunk"); if (hk && hk.dataset.id !== popId) showPop(hk.dataset.id); });
+document.addEventListener("focusout", (e) => { if (e.target.closest && e.target.closest(".hunk")) restorePop(); });
+window.addEventListener("scroll", placePop, { passive: true });
+window.addEventListener("resize", placePop);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closedId = pinnedId; hidePop(); } });
+$("#pop").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-pop]");
+  if (!b) return;
+  if (b.dataset.pop === "close") { closedId = pinnedId; hidePop(); }
+  else { dragPos = null; try { localStorage.removeItem("ube-panel-pos"); } catch (err) {} showPop(popId); }
+});
+$("#pop").addEventListener("pointerdown", (e) => {
+  const head = e.target.closest(".pop-head");
+  if (!head || e.target.closest("button")) return;
+  const pop = $("#pop"), r = pop.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  pop.classList.add("dragging"); try { head.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault();
+  const move = (ev) => { dragPos = { x: ev.clientX - dx, y: ev.clientY - dy }; placePop(); };
+  const up = () => {
+    pop.classList.remove("dragging"); head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up);
+    try { localStorage.setItem("ube-panel-pos", JSON.stringify(dragPos)); } catch (err) {}
+    showPop(popId);
+  };
+  head.addEventListener("pointermove", move); head.addEventListener("pointerup", up); head.addEventListener("pointercancel", up);
+});
+
+function renderProgress() {
+  const total = REVIEW.hunks.length;
+  const done = REVIEW.hunks.filter(h => state.decisions[h.id].accept !== null).length;
+  const acc = REVIEW.hunks.filter(h => state.decisions[h.id].accept === true).length;
+  $("#progress").innerHTML = `<b>${done}</b> of ${total} decided · ${acc} accepted`;
+  $("#secname").textContent = REVIEW.section;
+  if (REVIEW.focus) { $("#focus").hidden = false; $("#focus").innerHTML = "<b>Review focus:</b> " + esc(REVIEW.focus); }
+}
+
+function renderAll() { renderParas(); renderCards(); renderResult(); renderProgress(); cache(); if (popId) showPop(popId); }
+function cache() { try { localStorage.setItem("prose-review-" + REVIEW.docId, JSON.stringify({ decisions: state.decisions })); } catch (e) {} }
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-id][data-v]");
+  if (b) { state.decisions[b.dataset.id].accept = b.dataset.v === "1"; state.expanded[b.dataset.id] = false; markDirty(); renderAll(); return; }
+  const fb = e.target.closest("button[data-fig]");
+  if (fb) { state.figMode[fb.dataset.fig] = fb.dataset.mode; state.focus = fb.dataset.fig; renderParas(); renderCards(); pinPop(fb.dataset.fig); return; }
+  if (e.target.closest(".fig-view")) return;   // zoom or swipe, handled below
+  const col = e.target.closest("button[data-collapse]");
+  if (col) { state.expanded[col.dataset.collapse] = false; renderCards(); return; }
+  const hk = e.target.closest(".hunk");
+  if (hk) { state.focus = hk.dataset.id; state.expanded[hk.dataset.id] = true; renderParas(); renderCards(); document.getElementById("card-" + hk.dataset.id).scrollIntoView({ behavior: "smooth", block: "nearest" }); pinPop(hk.dataset.id); return; }
+  const c = e.target.closest(".card");
+  if (c && !e.target.closest("input")) { const id = c.dataset.id; state.focus = id; if (c.classList.contains("collapsed")) state.expanded[id] = true; renderParas(); renderCards(); pinPop(id); }
+});
+function openZoomSrc(src, alt) { const z = $("#zoom"); z.querySelector("img").src = src; z.querySelector("img").alt = alt; z.hidden = false; }
+function openZoom(id) {
+  const p = REVIEW.paragraphs.find(x => x.id === id), z = $("#zoom");
+  if (!p) return;
+  z.querySelector("img").src = p.img; z.querySelector("img").alt = p.kind + " enlarged"; z.hidden = false;
+}
+document.addEventListener("click", (e) => {
+  const f = e.target.closest && e.target.closest("[data-zoom]");
+  const zf = e.target.closest && e.target.closest("[data-zoomfig]");
+  if (zf) { const img = zf.querySelector("img"); if (img && img.src) openZoomSrc(img.src, img.alt + " enlarged"); }
+  else if (f) openZoom(f.dataset.zoom);
+  else if (e.target.closest && e.target.closest("#zoom")) $("#zoom").hidden = true;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $("#zoom").hidden = true;
+  const f = e.target.closest && e.target.closest("[data-zoom]");
+  if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openZoom(f.dataset.zoom); }
+});
+document.addEventListener("keydown", (e) => {
+  const hk = e.target.closest && e.target.closest(".hunk");
+  if (hk && (e.key === "Enter" || e.key === " ") && !e.target.closest("button, input")) { e.preventDefault(); hk.click(); }
+});
+document.addEventListener("input", (e) => {
+  const sw = e.target.closest("input[data-swipe]");
+  if (sw) { state.swipe[sw.dataset.swipe] = +sw.value; sw.closest(".fig-view").querySelector(".swipe-box").style.setProperty("--x", sw.value + "%"); return; }
+  const inp = e.target.closest("input[data-id]");
+  if (inp) { state.decisions[inp.dataset.id].note = inp.value; markDirty(); cache(); }
+});
+$("#v-redline").addEventListener("click", () => { state.view = "redline"; $("#v-redline").setAttribute("aria-pressed", "true"); $("#v-clean").setAttribute("aria-pressed", "false"); renderParas(); layoutCards(); });
+$("#v-clean").addEventListener("click", () => { state.view = "clean"; $("#v-clean").setAttribute("aria-pressed", "true"); $("#v-redline").setAttribute("aria-pressed", "false"); renderParas(); layoutCards(); });
+$("#acc-all").addEventListener("click", () => { for (const h of REVIEW.hunks) if (state.decisions[h.id].accept === null) state.decisions[h.id].accept = true; markDirty(); renderAll(); });
+$("#rej-all").addEventListener("click", () => { for (const h of REVIEW.hunks) if (state.decisions[h.id].accept === null) state.decisions[h.id].accept = false; markDirty(); renderAll(); });
+
+let dirty = false;
+function markDirty() { dirty = true; $("#status").textContent = "Unsaved changes."; $("#status").className = "status"; }
+
+let db = null;
+$("#save").addEventListener("click", async () => {
+  const st = $("#status");
+  if (!db) { st.textContent = "Saving is not available in this view. Decisions are kept in this browser only."; st.className = "status err"; return; }
+  $("#save").disabled = true; st.textContent = "Saving…"; st.className = "status";
+  try {
+    await db.doc("reviews/" + REVIEW.docId).set({ section: REVIEW.section, focus: REVIEW.focus || "", source: REVIEW.source || "", decisions: state.decisions, savedAt: new Date().toISOString(),
+      hunks: REVIEW.hunks.map(h => Object.assign({ id: h.id, old: h.old, new: h.new }, h.fig ? { target: "figure", file: h.file, para: h.para } : {})) });
+    dirty = false; st.textContent = "Saved " + new Date().toLocaleTimeString() + ". Claude can read these decisions now.";
+  } catch (err) {
+    st.textContent = "Could not save (" + (err && err.code ? err.code : "error") + "). Decisions are still kept in this browser; try again."; st.className = "status err";
+  }
+  $("#save").disabled = false;
+});
+
+{ const first = REVIEW.hunks.find(h => state.decisions[h.id].accept === null) || REVIEW.hunks[0]; if (first) { state.focus = first.id; pinnedId = first.id; } }
+renderAll();
+if (pinnedId) showPop(pinnedId);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(placePop);
+(async () => {
+  try {
+    db = await (window.claude && window.claude.use ? window.claude.use("db") : Promise.resolve(null));
+    if (!db) return;
+    const snap = await db.doc("reviews/" + REVIEW.docId).get();
+    if (snap.exists && !dirty) {
+      const d = snap.data();
+      if (d && d.decisions) { for (const k in d.decisions) if (state.decisions[k]) state.decisions[k] = d.decisions[k]; renderAll();
+        $("#status").textContent = "Loaded decisions saved " + (d.savedAt ? new Date(d.savedAt).toLocaleString() : "earlier") + "."; }
+    }
+  } catch (e) { db = null; }
+})();
+</script>
