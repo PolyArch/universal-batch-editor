@@ -47,3 +47,7 @@ Or just ask: "give me suggested edits on the intro for clarity". Open the link C
 ## Contributing
 
 Send pull requests to `main`. If you change the page or the build, rebuild a page on a real paper and look at it before pushing.
+
+## License
+
+MIT. See `LICENSE`.
