@@ -1,5 +1,5 @@
 ---
-name: universal-batch-editor
+name: ube
 description: Universal Batch Editor (UBE). Review a piece of writing through a chosen lens and propose changes as an accept/reject page, then apply only what the author accepted. The argument is the review focus, e.g. "concision", "clarity for newcomers", "consistent terminology", "tone: less defensive", "cut 15% for length", "claims that need evidence", "plain-language rewrite", "British spelling". Use when someone asks for suggested edits, an edit pass, a review of their writing for X, a tightening or space-saving pass, a review form, or says they have submitted or finished the form and want the accepted edits applied. Works on LaTeX, Markdown, and plain text; one file or part of a file per round.
 ---
 
